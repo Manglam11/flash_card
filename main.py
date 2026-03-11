@@ -5,17 +5,20 @@ import time
 
 
 BACKGROUND_COLOR = "#B1DDC6"
-
-data_french = pandas.read_csv("data/french_words.csv")
-data_hindi = pandas.read_csv("data/hindi_words.csv")
-
-to_learn_french = data_french.to_dict(orient="records")
-to_learn_hindi = data_hindi.to_dict(orient="records")
-
 current_card = {}
+to_learn = {}
 
+try:
+    data_french = pandas.read_csv("data/words_to_learn.csv")
+except FileNotFoundError:
+    original_data = pandas.read_csv("data/french_words.csv")
+    to_learn_french = original_data.to_dict(orient="records")
+else:
+    to_learn_french = data_french.to_dict(orient="records")
+
+# data_hindi = pandas.read_csv("data/hindi_words.csv")
+# to_learn_hindi = data_hindi.to_dict(orient="records")
 # print(to_learn_french, to_learn_hindi)
-
 # print(data_french, data_hindi)
 
 def flip_card():
@@ -23,9 +26,6 @@ def flip_card():
     canvas.itemconfig(card_title, text="English", fill="white")
     canvas.itemconfig(card_word, text= current_card["English"], fill="white")
     canvas.itemconfig(card_bg, image=card_back_img)
-
-
-
 
 
 def next_card():
@@ -38,7 +38,11 @@ def next_card():
     flip_timer = window.after(3000, func=flip_card)
 
 def is_known():
-    pass
+    to_learn_french.remove(current_card)
+    next_card()
+    data = pandas.DataFrame(to_learn_french)
+    data.to_csv("data/words_to_learn.csv", index=False)
+    print(len(to_learn_french))
 
 
 window = Tk()
