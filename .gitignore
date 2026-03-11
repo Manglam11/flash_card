@@ -27,3 +27,7 @@ dist/
 
 # Logs
 *.log
+
+# IDE
+.idea/
+.vscode/
